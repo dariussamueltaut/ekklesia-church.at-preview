@@ -18,7 +18,6 @@
     <title>Ekklesia | Enzersdorf</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&amp;family=DM+Sans:wght@300;400;500&amp;display=swap" rel="stylesheet">
 
     <style>
         :root {
@@ -721,7 +720,6 @@
             #cookie-overlay { padding: 1.5rem; }
         }
     </style>
-<script type="text/javascript" async="" charset="utf-8" src="https://www.gstatic.com/recaptcha/releases/hsFBb1u5wWWWkWP4in1ua2cQ/recaptcha__de.js" crossorigin="anonymous" integrity="sha384-NlgyE8kVl1Bg/1QH76x7uzMZMSDXQzRFRS8hLFkHnQXuF0zfEH/sVmChxZNxtoUQ"></script><script src="https://www.google.com/recaptcha/api.js?render=6LcaR0osAAAAAFjuiIyOarTur3eTNa7pWTcUsZum"></script></head>
 <body>
 
     <!-- ── NAV ── -->
@@ -891,140 +889,5 @@
         </div>
         <a href="impressum.html" class="cookie-link">Datenschutzerklärung lesen</a>
     </div>
-
-    <!-- ── SCRIPTS ── -->
-    <script>
-        // Nav scroll state
-        const nav = document.getElementById('mainNav');
-        window.addEventListener('scroll', () => {
-            nav.classList.toggle('scrolled', window.scrollY > 30);
-            highlightNav();
-        });
-        // Always scrolled on load if not at top
-        if (window.scrollY > 30) nav.classList.add('scrolled');
-        else nav.classList.add('scrolled'); // always show dark nav
-
-        // Active nav link
-        function highlightNav() {
-            const sections = document.querySelectorAll('section[id], .hero[id]');
-            const links = document.querySelectorAll('.nav-links a');
-            let current = '';
-            sections.forEach(s => {
-                if (window.scrollY >= s.offsetTop - 120) current = s.id;
-            });
-            links.forEach(a => {
-                a.classList.toggle('active', a.getAttribute('href') === '#' + current);
-            });
-        }
-
-        // Mobile menu
-        function toggleMenu() {
-            document.getElementById('burger').classList.toggle('active');
-            document.getElementById('mobileDrawer').classList.toggle('open');
-            document.body.style.overflow = document.getElementById('mobileDrawer').classList.contains('open') ? 'hidden' : '';
-        }
-        function closeMenu() {
-            document.getElementById('burger').classList.remove('active');
-            document.getElementById('mobileDrawer').classList.remove('open');
-            document.body.style.overflow = '';
-        }
-
-        // Smooth scroll
-        document.querySelectorAll('a[href^="#"]').forEach(a => {
-            a.addEventListener('click', e => {
-                e.preventDefault();
-                const t = document.querySelector(a.getAttribute('href'));
-                if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            });
-        });
-
-        // Cookie logic
-        function checkConsent() {
-            const c = localStorage.getItem('cookie-choice');
-            if (!c) document.getElementById('cookie-overlay').style.display = 'block';
-            else if (c === 'accepted') activateExternalServices();
-        }
-
-        function acceptCookies() {
-            localStorage.setItem('cookie-choice', 'accepted');
-            document.getElementById('cookie-overlay').style.display = 'none';
-            activateExternalServices();
-        }
-
-        function denyCookies() {
-            localStorage.setItem('cookie-choice', 'denied');
-            document.getElementById('cookie-overlay').style.display = 'none';
-        }
-
-        function activateExternalServices() {
-            // Google Maps
-            const map = document.getElementById('google-map');
-            const mapPH = document.getElementById('map-placeholder-contact');
-            if (map && map.getAttribute('data-src')) {
-                map.src = map.getAttribute('data-src');
-                map.style.display = 'block';
-                if (mapPH) mapPH.style.display = 'none';
-            }
-            // Google Calendar
-            const cal = document.getElementById('google-calendar');
-            const calPH = document.getElementById('calendar-placeholder');
-            if (cal && cal.getAttribute('data-src')) {
-                cal.src = cal.getAttribute('data-src');
-                cal.style.display = 'block';
-                if (calPH) calPH.style.display = 'none';
-            }
-            // reCAPTCHA
-            const s = document.createElement('script');
-            s.src = "https://www.google.com/recaptcha/api.js?render=6LcaR0osAAAAAFjuiIyOarTur3eTNa7pWTcUsZum";
-            document.head.appendChild(s);
-        }
-
-        // Contact form
-        async function handleSubmit(event) {
-            event.preventDefault();
-            const form = event.target;
-            const statusDiv = document.getElementById('formStatus');
-            statusDiv.style.display = 'block';
-            statusDiv.style.cssText = 'display:block; background:#f0ece4; color:#3d3a36; padding:1rem 1.2rem; border-radius:2px; font-size:0.9rem; margin-top:1.5rem;';
-            statusDiv.textContent = 'Nachricht wird übertragen…';
-            try {
-                const token = await grecaptcha.execute('6LcaR0osAAAAAFjuiIyOarTur3eTNa7pWTcUsZum', { action: 'submit' });
-                const formData = new FormData(form);
-                formData.append('g-recaptcha-response', token);
-                const res = await fetch('contact.php', { method: 'POST', body: formData });
-                if (!res.ok) throw new Error('Netzwerk-Fehler');
-                const result = await res.json();
-                if (result.success) {
-                    statusDiv.style.background = '#d4edda';
-                    statusDiv.style.color = '#155724';
-                    statusDiv.textContent = 'Vielen Dank! Ihre Nachricht wurde gesendet.';
-                    form.reset();
-                } else throw new Error(result.message || 'Senden fehlgeschlagen.');
-            } catch (err) {
-                statusDiv.style.background = '#f8d7da';
-                statusDiv.style.color = '#721c24';
-                statusDiv.textContent = 'Fehler: ' + err.message;
-            }
-            return false;
-        }
-
-        window.addEventListener('load', checkConsent);
-    </script>
-
-    <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "Church",
-        "name": "Ekklesia Enzersdorf",
-        "url": "https://ekklesia-church.at",
-        "address": {
-            "@type": "PostalAddress",
-            "streetAddress": "Schloßgasse 3",
-            "addressLocality": "Enzersdorf an der Fischa",
-            "postalCode": "2431",
-            "addressCountry": "AT"
-        }
-    }
-    </script>
 
 <div><div class="grecaptcha-badge" data-style="bottomright" style="width: 256px; height: 60px; display: block; transition: right 0.3s; position: fixed; bottom: 14px; right: -186px; box-shadow: gray 0px 0px 5px; border-radius: 2px; overflow: hidden;"><div class="grecaptcha-logo"><iframe title="reCAPTCHA" width="256" height="60" role="presentation" name="a-26kv2ao7q78f" frameborder="0" scrolling="no" sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-top-navigation allow-modals allow-popups-to-escape-sandbox allow-storage-access-by-user-activation" src="https://www.google.com/recaptcha/api2/anchor?ar=1&amp;k=6LcaR0osAAAAAFjuiIyOarTur3eTNa7pWTcUsZum&amp;co=aHR0cHM6Ly93d3cuZWtrbGVzaWEtY2h1cmNoLmF0OjQ0Mw..&amp;hl=de&amp;v=hsFBb1u5wWWWkWP4in1ua2cQ&amp;size=invisible&amp;anchor-ms=20000&amp;execute-ms=30000&amp;cb=fex642rkpgl"></iframe></div><div class="grecaptcha-error"></div><textarea id="g-recaptcha-response-100000" name="g-recaptcha-response" class="g-recaptcha-response" style="width: 250px; height: 40px; border: 1px solid rgb(193, 193, 193); margin: 10px 25px; padding: 0px; resize: none; display: none;"></textarea></div><iframe style="display: none;"></iframe></div></body></html>
